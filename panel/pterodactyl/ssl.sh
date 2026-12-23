@@ -176,7 +176,7 @@ echo -e "${CYAN}${BOLD}=========================================${NC}"
 echo -e "${CYAN}      AUTO SSL GENERATOR (Certbot)       ${NC}"
 echo -e "${CYAN}=========================================${NC}"
 echo ""
-EMAIL="ssl$(tr -dc a-z0-9 </dev/urandom | head -c6)@nobita.com"
+EMAIL="ssl$(tr -dc a-z0-9 </dev/urandom | head -c6)@wardenhost.com"
 # --- 1. Get Inputs ---
 read -p "Enter your Domain (e.g., panel.example.com): " DOMAIN
 # --- 2. Install Dependencies ---

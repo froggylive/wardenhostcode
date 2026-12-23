@@ -54,22 +54,22 @@ panel_menu() {
 
         case $p in
             1)  echo -e "  ${CYAN}➜ Executing Pterodactyl Routine...${NC}"
-                bash <(curl -s https://raw.githubusercontent.com/nobita329/NobitaHost/refs/heads/main/panel/pterodactyl/run.sh) 
+                bash <(curl -s https://raw.githubusercontent.com/froggylive/wardenhostcode/refs/heads/main/panel/pterodactyl/run.sh) 
                 pause ;;
             2)  echo -e "  ${CYAN}➜ Executing [] Routine...${NC}"
-                bash <(curl -s https://raw.githubusercontent.com/nobita329/NobitaHost/refs/heads/main/panel/NovaStudio/run.sh) 
+                bash <(curl -s https://raw.githubusercontent.com/froggylive/wardenhostcode/refs/heads/main/panel/NovaStudio/run.sh) 
                 pause ;;
             3)  echo -e "  ${CYAN}➜ Executing [] Routine...${NC}"
-                bash <(curl -s https://raw.githubusercontent.com/nobita329/Nobita-Cloud/refs/heads/main/panel/pterodactyl/run.sh)
+                bash <(curl -s https://raw.githubusercontent.com/froggylive/wardenhostcode/refs/heads/main/panel/pterodactyl/run.sh)
                 pause ;;
             4)  echo -e "  ${CYAN}➜ Executing [] Routine...${NC}"
-                bash <(curl -s https://raw.githubusercontent.com/nobita329/Nobita-Cloud/refs/heads/main/panel/reviactyl/run.sh)
+                bash <(curl -s https://raw.githubusercontent.com/froggylive/wardenhostcode/refs/heads/main/panel/reviactyl/run.sh)
                 pause ;;
             5)  echo -e "  ${CYAN}➜ Executing [] Routine...${NC}"
                 bash <(curl -s ) 
                 pause ;;
             6)  echo -e "  ${CYAN}➜ Executing paymenter Routine...${NC}"
-                bash <(curl -s https://raw.githubusercontent.com/nobita329/Nobita-Cloud/refs/heads/main/panel/paymenter/run.sh) 
+                bash <(curl -s https://raw.githubusercontent.com/froggylive/wardenhostcode/refs/heads/main/panel/paymenter/run.sh) 
                 pause ;;
             7)  echo -e "  ${CYAN}➜ Executing Convoy Routine...${NC}"
                 bash <(curl -s https://raw.githubusercontent.com/nobita329/Codes/refs/heads/main/panel/pterodactyl/runv2.sh) 
@@ -78,7 +78,7 @@ panel_menu() {
                 bash <(curl -s ) 
                 pause ;;
             9)  echo -e "  ${CYAN}➜ Executing [] Routine...${NC}"
-                bash <(curl -s https://raw.githubusercontent.com/nobita329/Nobita-Cloud/refs/heads/main/panel/mythical/run.sh) 
+                bash <(curl -s https://raw.githubusercontent.com/froggylive/wardenhostcode/refs/heads/main/panel/mythical/run.sh) 
                 pause ;;
             10) echo -e "  ${CYAN}➜ Executing Tools Routine...${NC}"
                 bash <(curl -s ) 

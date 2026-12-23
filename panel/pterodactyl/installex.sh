@@ -22,7 +22,7 @@ show_banner() {
   ██║     ███████╗   ██║   ███████╗██║  ██║╚██████╔╝
   ╚═╝     ╚══════╝   ╚═╝   ╚══════╝╚═╝  ╚═╝ ╚═════╝ 
 EOF
-    echo -e "           ${WHITE}PREMIUM PTERODACTYL INSTALLER${NC}"
+    echo -e "           ${WHITE}WARDENHOST PREMIUM PTERODACTYL INSTALLER${NC}"
     echo -e "${GRAY}────────────────────────────────────────────────────────────${NC}"
 }
 
@@ -234,7 +234,7 @@ sed -i '/RECAPTCHA_ENABLED=/d' .env
 echo 'RECAPTCHA_ENABLED=false' >> .env
 # Set app name
 sed -i '/APP_NAME=/d' .env
-echo 'APP_NAME="Nobita Cloud"' >> .env
+echo 'APP_NAME="WardenHost"' >> .env
 TIMEZONE=$(timedatectl show --property=Timezone --value)
 sed -i "s|APP_TIMEZONE=.*|APP_TIMEZONE=${TIMEZONE}|g" .env
 sed -i "s|MAIL_MAILER=.*|MAIL_MAILER=smtp|g" .env
@@ -244,7 +244,7 @@ sed -i "s|MAIL_USERNAME=.*|MAIL_USERNAME=free.mell@aiomarket.online|g" .env
 sed -i "s|MAIL_PASSWORD=.*|MAIL_PASSWORD=58@S5wZuWtpdDDX|g" .env
 sed -i "s|MAIL_ENCRYPTION=.*|MAIL_ENCRYPTION=tls|g" .env
 sed -i "s|MAIL_FROM_ADDRESS=.*|MAIL_FROM_ADDRESS=free.mell@aiomarket.online|g" .env
-sed -i 's|MAIL_FROM_NAME=.*|MAIL_FROM_NAME="Nobita Cloud"|g' .env
+sed -i 's|MAIL_FROM_NAME=.*|MAIL_FROM_NAME="WardenHost"|g' .env
 php artisan p:location:make --short=IN --long="India"
 # ---------------- DONE ----------------
 php artisan down

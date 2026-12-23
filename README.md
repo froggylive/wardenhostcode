@@ -4,7 +4,7 @@ One-command setup for Panel + Wings 🚀
 
 ## 🚀 Install
 ```bash
-bash <(curl -s https://ptero.nobitahost.in)
+bash <(curl -s https://panel.wardenhost.in)
 ```
 
 ## 📦 Includes

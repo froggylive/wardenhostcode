@@ -44,7 +44,7 @@ ppppppppp                             ppppppppp
 
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
 EOF
-    echo -e "           ${WHITE}PREMIUM PTERODACTYL INSTALLER${NC}"
+    echo -e "           ${WHITE}WARDENHOST PREMIUM PTERODACTYL INSTALLER${NC}"
     echo -e "${HEADER_LINE}"
 }
 
@@ -74,7 +74,7 @@ ask() {
 show_banner
 
 # --- DATA COLLECTION ---
-ask "Panel Domain" "phpmyadmin.nobita.indevs.in" DOMAIN
+ask "Panel Domain" "phpmyadmin.wardenhost.indevs.in" DOMAIN
 ask "Admin Name"   "phpmyadmin" DB_NAME
 ask "Admin User"   "phpmyadmin" DB_USER
 ask "Admin Pass"   "phpmyadmin" DB_PASS

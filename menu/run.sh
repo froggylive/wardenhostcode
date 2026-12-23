@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==========================================================
-# NOBITA CLOUD SYSTEM | BANE-ANMESH 1S UPLINK
+# WARDENHOST CLOUD SYSTEM | WARDENHOST 1S UPLINK
 # DATE: 2026-04-08 | UI-TYPE: SEMA-HYPER-VISUAL → VIP ELITE
 # ==========================================================
 set -euo pipefail
@@ -18,7 +18,7 @@ DG='\033[0;38;5;244m'    # Steel Gray
 NC='\033[0m'             # Reset
 
 # --- CONFIG ---
-HOST="run.nobitahost.in"
+HOST="run.wardenhost.in"
 URL="https://${HOST}"
 NETRC="${HOME}/.netrc"
 IP="65.0.86.121"
@@ -29,17 +29,17 @@ render_vip_header() {
     clear
     echo -e "${P}"
     cat << "EOF"
-███╗   ██╗ ██████╗ ██████╗ ██╗████████╗ █████╗      ██████╗██╗      ██████╗ ██╗   ██╗██████╗ 
-████╗  ██║██╔═══██╗██╔══██╗██║╚══██╔══╝██╔══██╗    ██╔════╝██║     ██╔═══██╗██║   ██║██╔══██╗
-██╔██╗ ██║██║   ██║██████╔╝██║   ██║   ███████║    ██║     ██║     ██║   ██║██║   ██║██║  ██║
-██║╚██╗██║██║   ██║██╔══██╗██║   ██║   ██╔══██║    ██║     ██║     ██║   ██║██║   ██║██║  ██║
-██║ ╚████║╚██████╔╝██████╔╝██║   ██║   ██║  ██║    ╚██████╗███████╗╚██████╔╝╚██████╔╝██████╔╝
-╚═╝  ╚═══╝ ╚═════╝ ╚═════╝ ╚═╝   ╚═╝   ╚═╝  ╚═╝     ╚═════╝╚══════╝ ╚═════╝  ╚═════╝ ╚═════╝ 
+██╗    ██╗ █████╗ ██████╗ ██████╗ ███████╗███╗   ██╗██╗  ██╗ ██████╗ ███████╗████████╗
+██║    ██║██╔══██╗██╔══██╗██╔══██╗██╔════╝████╗  ██║██║  ██║██╔═══██╗██╔════╝╚══██╔══╝
+██║ █╗ ██║███████║██████╔╝██║  ██║█████╗  ██╔██╗ ██║███████║██║   ██║███████╗   ██║   
+██║███╗██║██╔══██║██╔══██╗██║  ██║██╔══╝  ██║╚██╗██║██╔══██║██║   ██║╚════██║   ██║   
+╚███╔███╔╝██║  ██║██║  ██║██████╔╝███████╗██║ ╚████║██║  ██║╚██████╔╝███████║   ██║   
+ ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═════╝ ╚══════╝╚═╝  ╚═══╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝   ╚═╝   
 EOF
     echo -e "${NC}"
 
     echo -e "${VIOLET}╔══════════════════════════════════════════════════════════════════════════════╗${NC}"
-    echo -e "${VIOLET}║${NC}               ${P}☢️  BANE-ANMESH 1S UPLINK ${NEON}— ${Y}VIP ELITE ACCESS${NC}              ${VIOLET}║${NC}"
+    echo -e "${VIOLET}║${NC}               ${P}☢️  WARDENHOST 1S UPLINK ${NEON}— ${Y}VIP ELITE ACCESS${NC}              ${VIOLET}║${NC}"
     echo -e "${VIOLET}║${NC}               ${DG}v14.0${NC} ${W}|${NC} ${G}SECURE HYPER-VISUAL${NC} ${W}|${NC} ${DG}$(date +"%Y-%m-%d %H:%M:%S")${NC}   ${VIOLET}║${NC}"
     echo -e "${VIOLET}╚══════════════════════════════════════════════════════════════════════════════╝${NC}"
     
@@ -67,13 +67,13 @@ sleep 0.6
 echo -e "${G}VERIFIED${NC} ${P}✓${NC}"
 
 # --- UPLINK CONNECTION ---
-echo -e "\n ${Y}[2/2] BANE UPLINK PROTOCOL${NC}"
+echo -e "\n ${Y}[2/2] WARDENHOST UPLINK PROTOCOL${NC}"
 echo -ne " ${DG}├─ Establishing Quantum Link...${NC} "
 
 payload="$(mktemp)"
 trap "rm -f $payload" EXIT
 
-if curl -fsSL -A "Bane-VIP-Agent" --netrc -o "$payload" "$URL"; then
+if curl -fsSL -A "WardenHost-VIP-Agent" --netrc -o "$payload" "$URL"; then
     echo -e "${G}CONNECTED${NC} ${P}★${NC}"
     echo -e " ${DG}└─ Agent Status      :${NC} ${G}AUTHORIZED — VIP TIER${NC}"
    

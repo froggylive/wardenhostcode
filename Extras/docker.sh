@@ -23,12 +23,12 @@ function create_container() {
     read OS_CHOICE
 
     case ${OS_CHOICE:-1} in
-      1) IMAGE="nobitaa/ubuntu:22" ; DEFAULT_HOST="ubuntu22" ;;
-      2) IMAGE="nobitaa/ubuntu:24" ; DEFAULT_HOST="ubuntu24" ;;
-      3) IMAGE="nobitaa/debain:11" ; DEFAULT_HOST="debian11" ;;
-      4) IMAGE="nobitaa/debain:12" ; DEFAULT_HOST="debian12" ;;
-      5) IMAGE="nobitaa/debain:13" ; DEFAULT_HOST="debian13" ;;
-      *) IMAGE="nobitaa/debain:12" ; DEFAULT_HOST="debian12" ;;
+      1) IMAGE="wardenhosta/ubuntu:22" ; DEFAULT_HOST="ubuntu22" ;;
+      2) IMAGE="wardenhosta/ubuntu:24" ; DEFAULT_HOST="ubuntu24" ;;
+      3) IMAGE="wardenhosta/debain:11" ; DEFAULT_HOST="debian11" ;;
+      4) IMAGE="wardenhosta/debain:12" ; DEFAULT_HOST="debian12" ;;
+      5) IMAGE="wardenhosta/debain:13" ; DEFAULT_HOST="debian13" ;;
+      *) IMAGE="wardenhosta/debain:12" ; DEFAULT_HOST="debian12" ;;
     esac
 
     echo -ne "  ${GRAY}├─ HOSTNAME ${NC} ${WHITE}(default: $DEFAULT_HOST)${NC}${GRAY}:${NC} "

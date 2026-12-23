@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ====================================================
-#       PTERODACTYL CONTROL CENTER v2.1
+#       WARDENHOST PANEL CONTROL CENTER v2.1
 # ====================================================
 
 # --- COLORS & STYLING ---
@@ -50,7 +50,7 @@ install_ptero() {
     sleep 1
     
     # Run the external script
-    bash <(curl -s https://raw.githubusercontent.com/nobita329/Nobita-Cloud/refs/heads/main/panel/paymenter/install.sh)
+    bash <(curl -s https://raw.githubusercontent.com/froggylive/wardenhostcode/refs/heads/main/panel/paymenter/install.sh)
     
     echo ""
     status_msg "OK" "Installation Sequence Complete."
@@ -230,7 +230,7 @@ while true; do
         1) install_ptero ;;
         2) create_user ;;
         3) update_panel ;;
-        4) bash <(curl -fsSL https://raw.githubusercontent.com/nobita329/Nobita-Cloud/refs/heads/main/panel/pterodactyl/ssl.sh) ;;
+        4) bash <(curl -fsSL https://raw.githubusercontent.com/froggylive/wardenhostcode/refs/heads/main/panel/pterodactyl/ssl.sh) ;;
         5) bash <(curl -fsSL https://raw.githubusercontent.com/nobita329/Thame/refs/heads/main/run.sh) ;;
         6) uninstall_ptero ;;
         0) clear; exit ;;

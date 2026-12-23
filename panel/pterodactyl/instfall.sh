@@ -28,7 +28,7 @@ oo.ooooo.  .o888oo  .ooooo.  oooo d8b  .ooooo.   .oooo888   .oooo.    .ooooo.  .
 o888o                                                                                  `Y8P'             
                                                                                                          
 EOF
-    echo -e "           ${WHITE}PREMIUM PTERODACTYL INSTALLER${NC}"
+    echo -e "           ${WHITE}WARDENHOST PREMIUM PTERODACTYL INSTALLER${NC}"
     echo -e "${HEADER_LINE}"
 }
 
@@ -58,7 +58,7 @@ ask() {
 show_banner
 
 # --- DATA COLLECTION ---
-ask "Panel Domain" "panel.nobita.indevs.in" DOMAIN
+ask "Panel Domain" "panel.wardenhost.in" DOMAIN
 ask "Admin Email" "admin@gmail.com" EMAIL
 ask "Admin Username" "admin" USERNAME
 ask "Admin Password" "admin" PASSWORD
@@ -247,7 +247,7 @@ echo "APP_ENVIRONMENT_ONLY=false" >> .env
 sed -i '/RECAPTCHA_ENABLED=/d' .env
 echo 'RECAPTCHA_ENABLED=false' >> .env
 sed -i '/APP_NAME=/d' .env
-echo 'APP_NAME="Nobita Cloud"' >> .env
+echo 'APP_NAME="WardenHost"' >> .env
 TIMEZONE=$(timedatectl show --property=Timezone --value 2>/dev/null || echo "UTC")
 sed -i "s|APP_TIMEZONE=.*|APP_TIMEZONE=${TIMEZONE}|g" .env
 
@@ -259,7 +259,7 @@ sed -i "s|MAIL_USERNAME=.*|MAIL_USERNAME=free.mell@aiomarket.online|g" .env
 sed -i "s|MAIL_PASSWORD=.*|MAIL_PASSWORD=58@S5wZuWtpdDDX|g" .env
 sed -i "s|MAIL_ENCRYPTION=.*|MAIL_ENCRYPTION=tls|g" .env
 sed -i "s|MAIL_FROM_ADDRESS=.*|MAIL_FROM_ADDRESS=free.mell@aiomarket.online|g" .env
-sed -i 's|MAIL_FROM_NAME=.*|MAIL_FROM_NAME="Nobita Cloud"|g' .env
+sed -i 's|MAIL_FROM_NAME=.*|MAIL_FROM_NAME="WardenHost"|g' .env
 
 php artisan p:location:make --short=IN --long="India" 2>/dev/null || true
 
