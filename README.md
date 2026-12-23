@@ -1,10 +1,15 @@
-# ⚙️ Pterodactyl Auto Installer
+# ⚙️ WardenHost Auto Installer
 
 One-command setup for Panel + Wings 🚀
 
 ## 🚀 Install
 ```bash
 bash <(curl -s https://panel.wardenhost.in)
+```
+
+### Direct (GitHub)
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/froggylive/wardenhostcode/refs/heads/main/install.sh)
 ```
 
 ## 📦 Includes
