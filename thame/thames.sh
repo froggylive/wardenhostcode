@@ -70,7 +70,7 @@ run_blueprint() {
     fi
 }
 
-get_title() { echo 'ICAgICAg44CCIOKAjCDigJMgTm9iaXRhLmRldiBDT05UUk9MIEhVQiDigJMg44CCICAgICAg' | base64 -d; }
+get_title() { echo "           WARDENHOST CONTROL HUB           "; }
 
 # ==========================================
 # 📋 HEADER
