@@ -1,0 +1,182 @@
+#!/bin/bash
+
+# ====================================================
+#       vPanel Pro CONTROL CENTER v1.0.0
+# ====================================================
+
+# --- COLORS & STYLING ---
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[0;33m'
+BLUE='\033[0;34m'
+PURPLE='\033[0;35m'
+CYAN='\033[0;36m'
+WHITE='\033[0;37m'
+BOLD='\033[1m'
+NC='\033[0m'
+GRAY='\033[0;90m'
+
+REPO_URL="https://github.com/froggylive/vpanel-pro-installer.git"
+INSTALL_DIR="/opt/vpanel-pro"
+INSTALL_PASS="froggylivev1"
+
+show_header() {
+    clear
+    echo -e "${PURPLE}════════════════════════════════════════════════════════════${NC}"
+    echo -e "${PURPLE}║${NC}            ${BOLD}${WHITE}vPanel Pro MANAGEMENT SYSTEM${NC}                 ${PURPLE}║${NC}"
+    echo -e "${PURPLE}════════════════════════════════════════════════════════════${NC}"
+    echo -e "${CYAN}  Current Module: ${YELLOW}$1${NC}"
+    echo -e "${PURPLE}────────────────────────────────────────────────────────────${NC}"
+    echo ""
+}
+
+status_msg() {
+    case $1 in
+        "OK")   echo -e "  [${GREEN} ✔ ${NC}] $2" ;;
+        "ERR")  echo -e "  [${RED} ✘ ${NC}] $2" ;;
+        "INFO") echo -e "  [${CYAN} ➜ ${NC}] $2" ;;
+        "WAIT") echo -e "  [${YELLOW} ⏳ ${NC}] $2" ;;
+    esac
+}
+
+pause() {
+    echo ""
+    read -p "  Press [Enter] to return to main menu..."
+}
+
+require_pass() {
+    echo ""
+    echo -ne "  ${CYAN}Enter install password:${NC} "
+    read -s input_pass
+    echo ""
+    if [ "$input_pass" != "$INSTALL_PASS" ]; then
+        status_msg "ERR" "Incorrect password."
+        return 1
+    fi
+    return 0
+}
+
+install_vpanel() {
+    show_header "vPanel Pro INSTALLATION (v1.0.0)"
+
+    status_msg "INFO" "vPanel Pro v1.0.0 installer"
+    status_msg "INFO" "Repo: ${REPO_URL}"
+    echo ""
+
+    if ! require_pass; then
+        pause
+        return
+    fi
+
+    status_msg "WAIT" "Installing required packages (git/curl)..."
+    apt-get update -y >/dev/null 2>&1 || true
+    apt-get install -y git curl >/dev/null 2>&1 || true
+
+    if [ -d "$INSTALL_DIR/.git" ]; then
+        status_msg "INFO" "Existing installation found. Updating..."
+        cd "$INSTALL_DIR" || exit 1
+        git pull --ff-only || true
+    else
+        status_msg "WAIT" "Cloning vPanel Pro installer..."
+        rm -rf "$INSTALL_DIR"
+        git clone "$REPO_URL" "$INSTALL_DIR"
+    fi
+
+    cd "$INSTALL_DIR" || exit 1
+    status_msg "WAIT" "Launching vPanel Pro installer..."
+    echo ""
+    INSTALL_PASS="$INSTALL_PASS" bash install.sh
+    echo ""
+    status_msg "OK" "vPanel Pro installation flow finished."
+    pause
+}
+
+update_vpanel() {
+    show_header "vPanel Pro UPDATE"
+
+    if [ ! -d "$INSTALL_DIR/.git" ]; then
+        status_msg "ERR" "vPanel Pro is not installed at $INSTALL_DIR"
+        pause
+        return
+    fi
+
+    if ! require_pass; then
+        pause
+        return
+    fi
+
+    status_msg "WAIT" "Updating vPanel Pro..."
+    cd "$INSTALL_DIR" || exit 1
+    git pull --ff-only
+    npm install --omit=dev >/dev/null 2>&1 || npm install >/dev/null 2>&1 || true
+    if command -v pm2 >/dev/null 2>&1; then
+        pm2 restart vpanel || pm2 start ecosystem.config.cjs --env production || true
+    fi
+    status_msg "OK" "Update complete."
+    pause
+}
+
+status_vpanel() {
+    show_header "vPanel Pro STATUS"
+    if command -v pm2 >/dev/null 2>&1; then
+        pm2 status vpanel || true
+    else
+        status_msg "ERR" "PM2 not found."
+    fi
+    echo ""
+    if [ -d "$INSTALL_DIR" ]; then
+        status_msg "INFO" "Install path: $INSTALL_DIR"
+    else
+        status_msg "INFO" "Not installed."
+    fi
+    pause
+}
+
+uninstall_vpanel() {
+    show_header "vPanel Pro UNINSTALL"
+    echo -e "  ${RED}This will remove vPanel Pro from this server.${NC}"
+    echo -ne "  ${YELLOW}Type YES to continue:${NC} "
+    read confirm
+    if [ "$confirm" != "YES" ]; then
+        status_msg "INFO" "Cancelled."
+        pause
+        return
+    fi
+
+    if ! require_pass; then
+        pause
+        return
+    fi
+
+    status_msg "WAIT" "Stopping vPanel service..."
+    if command -v pm2 >/dev/null 2>&1; then
+        pm2 delete vpanel >/dev/null 2>&1 || true
+    fi
+    systemctl stop vpanel >/dev/null 2>&1 || true
+    systemctl disable vpanel >/dev/null 2>&1 || true
+
+    status_msg "WAIT" "Removing files..."
+    rm -rf "$INSTALL_DIR"
+    status_msg "OK" "vPanel Pro removed."
+    pause
+}
+
+while true; do
+    show_header "vPanel Pro v1.0.0"
+    echo -e "  ${WHITE}1)${NC} Install vPanel Pro"
+    echo -e "  ${WHITE}2)${NC} Update vPanel Pro"
+    echo -e "  ${WHITE}3)${NC} vPanel Status"
+    echo -e "  ${WHITE}4)${NC} Uninstall vPanel Pro"
+    echo -e "  ${WHITE}0)${NC} Back"
+    echo ""
+    echo -ne "  ${CYAN}λ${NC} ${WHITE}Select option:${NC} "
+    read opt
+    case $opt in
+        1) install_vpanel ;;
+        2) update_vpanel ;;
+        3) status_vpanel ;;
+        4) uninstall_vpanel ;;
+        0) exit 0 ;;
+        *) echo -e "  ${RED}Invalid selection.${NC}"; sleep 1 ;;
+    esac
+done

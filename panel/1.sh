@@ -56,10 +56,11 @@ panel_menu() {
         echo -e "  ${GRAY}│${NC} ${PURPLE}[3]${NC} Jexactyl             ${GRAY}│${NC} ${PURPLE}[9]${NC}  Mythical             ${GRAY}│${NC}"
         echo -e "  ${GRAY}│${NC} ${PURPLE}[4]${NC} Convoy               ${GRAY}│${NC} ${PURPLE}[10]${NC} Panel Tools          ${GRAY}│${NC}"
         echo -e "  ${GRAY}│${NC} ${PURPLE}[5]${NC} Paymenter            ${GRAY}│${NC} ${PURPLE}[11]${NC} Pterodactyl (Old)    ${GRAY}│${NC}"
-        echo -e "  ${GRAY}│${NC} ${PURPLE}[6]${NC} cPanel Tools         ${GRAY}│${NC} ${RED}[0]${NC}  Exit                 ${GRAY}│${NC}"
+        echo -e "  ${GRAY}│${NC} ${PURPLE}[6]${NC} cPanel Tools         ${GRAY}│${NC} ${PURPLE}[12]${NC} vPanel Pro (v1.0.0)  ${GRAY}│${NC}"
+        echo -e "  ${GRAY}│${NC} ${RED}[0]${NC} Exit                 ${GRAY}│${NC}                          ${GRAY}│${NC}"
         echo -e "  ${GRAY}└──────────────────────────┴──────────────────────────┘${NC}"
         echo ""
-        echo -ne "  ${CYAN}λ${NC} ${WHITE}Select Module [0-11]:${NC} "
+        echo -ne "  ${CYAN}λ${NC} ${WHITE}Select Module [0-12]:${NC} "
         read p
 
         case $p in
@@ -74,6 +75,7 @@ panel_menu() {
             9)  run_remote "Mythical" "panel/mythical/run.sh" ;;
             10) run_remote "Panel Tools" "panel/pterodactyl/run1.sh" ;;
             11) run_remote "Pterodactyl (Old)" "panel/pterodactyl/installex.sh" ;;
+            12) run_remote "vPanel Pro" "panel/vpanel/run.sh" ;;
             0)  echo -e "\n  ${RED}Shutting down Uplink. Goodbye!${NC}"
                 exit 0 ;;
             *)  echo -e "  ${RED}Invalid selection.${NC}"
