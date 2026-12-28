@@ -192,6 +192,35 @@ NODE
     pause
 }
 
+fix_firewall() {
+    show_header "FIX FIREWALL / PORTS"
+    status_msg "WAIT" "Opening ports 3001/3002..."
+    if command -v ufw >/dev/null 2>&1; then
+        ufw allow 3001/tcp >/dev/null 2>&1 || true
+        ufw allow 3002/tcp >/dev/null 2>&1 || true
+        ufw allow 22/tcp >/dev/null 2>&1 || true
+        ufw reload >/dev/null 2>&1 || true
+        status_msg "OK" "UFW rules applied (3001/3002)."
+    fi
+    if command -v iptables >/dev/null 2>&1; then
+        iptables -C INPUT -p tcp --dport 3001 -j ACCEPT 2>/dev/null || iptables -I INPUT -p tcp --dport 3001 -j ACCEPT 2>/dev/null || true
+        iptables -C INPUT -p tcp --dport 3002 -j ACCEPT 2>/dev/null || iptables -I INPUT -p tcp --dport 3002 -j ACCEPT 2>/dev/null || true
+        status_msg "OK" "iptables rules applied (3001/3002)."
+    fi
+    if command -v firewall-cmd >/dev/null 2>&1; then
+        firewall-cmd --permanent --add-port=3001/tcp >/dev/null 2>&1 || true
+        firewall-cmd --permanent --add-port=3002/tcp >/dev/null 2>&1 || true
+        firewall-cmd --reload >/dev/null 2>&1 || true
+        status_msg "OK" "firewalld rules applied (3001/3002)."
+    fi
+    echo ""
+    status_msg "INFO" "Checking panel port..."
+    ss -ltnp | grep ':3001' || true
+    echo ""
+    curl -I http://127.0.0.1:3001 2>/dev/null | head -5 || true
+    pause
+}
+
 uninstall_vpanel() {
     show_header "vPanel Pro UNINSTALL"
     echo -e "  ${RED}This will remove vPanel Pro from this server.${NC}"
@@ -227,7 +256,8 @@ while true; do
     echo -e "  ${WHITE}2)${NC} Update vPanel Pro"
     echo -e "  ${WHITE}3)${NC} vPanel Status"
     echo -e "  ${WHITE}4)${NC} Create Admin User"
-    echo -e "  ${WHITE}5)${NC} Uninstall vPanel Pro"
+    echo -e "  ${WHITE}5)${NC} Fix Firewall / Ports"
+    echo -e "  ${WHITE}6)${NC} Uninstall vPanel Pro"
     echo -e "  ${WHITE}0)${NC} Back"
     echo ""
     echo -ne "  ${CYAN}λ${NC} ${WHITE}Select option:${NC} "
@@ -237,7 +267,8 @@ while true; do
         2) update_vpanel ;;
         3) status_vpanel ;;
         4) create_admin_user ;;
-        5) uninstall_vpanel ;;
+        5) fix_firewall ;;
+        6) uninstall_vpanel ;;
         0) exit 0 ;;
         *) echo -e "  ${RED}Invalid selection.${NC}"; sleep 1 ;;
     esac
