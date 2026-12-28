@@ -60,7 +60,6 @@ install_vpanel() {
     show_header "vPanel Pro INSTALLATION (v1.0.0)"
 
     status_msg "INFO" "vPanel Pro v1.0.0 installer"
-    status_msg "INFO" "Repo: ${REPO_URL}"
     echo ""
 
     if ! require_pass; then
