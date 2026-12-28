@@ -132,6 +132,67 @@ status_vpanel() {
     pause
 }
 
+create_admin_user() {
+    show_header "CREATE ADMIN USER"
+
+    if [ ! -d "$INSTALL_DIR" ]; then
+        status_msg "ERR" "vPanel Pro is not installed at $INSTALL_DIR"
+        pause
+        return
+    fi
+
+    if ! require_pass; then
+        pause
+        return
+    fi
+
+    echo -ne "  ${CYAN}Enter admin username [admin]:${NC} "
+    read admin_user
+    admin_user=${admin_user:-admin}
+
+    echo -ne "  ${CYAN}Enter admin email [admin@vpanel.local]:${NC} "
+    read admin_email
+    admin_email=${admin_email:-admin@vpanel.local}
+
+    echo -ne "  ${CYAN}Enter admin password [froggylivev1]:${NC} "
+    read -s admin_pass
+    echo ""
+    admin_pass=${admin_pass:-froggylivev1}
+
+    status_msg "WAIT" "Creating/updating admin user..."
+    cd "$INSTALL_DIR" || exit 1
+
+    VP_USER="$admin_user" VP_EMAIL="$admin_email" VP_PASS="$admin_pass" node - <<'NODE'
+const { initDb, closeDb } = require('./src/lib/db');
+const authService = require('./src/services/authService');
+(async () => {
+  await initDb();
+  const username = process.env.VP_USER;
+  const email = process.env.VP_EMAIL;
+  const password = process.env.VP_PASS;
+  const existing = await authService.findByUsername(username);
+  if (existing) {
+    await authService.updateUser(existing.id, { password, role: 'admin', root_admin: 1, email, verified: 1, suspended: 0 });
+    console.log('UPDATED');
+  } else {
+    await authService.createUser({ username, email, password, name: username, role: 'admin', verified: true });
+    console.log('CREATED');
+  }
+  await closeDb();
+  process.exit(0);
+})().catch(e => { console.error(e.message); process.exit(1); });
+NODE
+    rc=$?
+    if [ $rc -eq 0 ]; then
+        status_msg "OK" "Admin user ready: ${admin_user}"
+        status_msg "INFO" "Email: ${admin_email}"
+        status_msg "INFO" "Password: (the one you entered)"
+    else
+        status_msg "ERR" "Failed to create/update admin user."
+    fi
+    pause
+}
+
 uninstall_vpanel() {
     show_header "vPanel Pro UNINSTALL"
     echo -e "  ${RED}This will remove vPanel Pro from this server.${NC}"
@@ -166,7 +227,8 @@ while true; do
     echo -e "  ${WHITE}1)${NC} Install vPanel Pro"
     echo -e "  ${WHITE}2)${NC} Update vPanel Pro"
     echo -e "  ${WHITE}3)${NC} vPanel Status"
-    echo -e "  ${WHITE}4)${NC} Uninstall vPanel Pro"
+    echo -e "  ${WHITE}4)${NC} Create Admin User"
+    echo -e "  ${WHITE}5)${NC} Uninstall vPanel Pro"
     echo -e "  ${WHITE}0)${NC} Back"
     echo ""
     echo -ne "  ${CYAN}λ${NC} ${WHITE}Select option:${NC} "
@@ -175,7 +237,8 @@ while true; do
         1) install_vpanel ;;
         2) update_vpanel ;;
         3) status_vpanel ;;
-        4) uninstall_vpanel ;;
+        4) create_admin_user ;;
+        5) uninstall_vpanel ;;
         0) exit 0 ;;
         *) echo -e "  ${RED}Invalid selection.${NC}"; sleep 1 ;;
     esac
