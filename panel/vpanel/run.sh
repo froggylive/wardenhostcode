@@ -221,6 +221,79 @@ fix_firewall() {
     pause
 }
 
+change_panel_port() {
+    show_header "CHANGE PANEL PORT"
+
+    if [ ! -d "$INSTALL_DIR" ]; then
+        status_msg "ERR" "vPanel Pro is not installed at $INSTALL_DIR"
+        pause
+        return
+    fi
+
+    local current_port
+    current_port=$(grep -E '^PANEL_PORT=' "$INSTALL_DIR/.env" 2>/dev/null | tail -n1 | cut -d= -f2)
+    current_port=${current_port:-3001}
+    status_msg "INFO" "Current panel port: ${current_port}"
+    echo ""
+    echo -ne "  ${CYAN}Enter new panel port [3001]:${NC} "
+    read new_port
+    new_port=${new_port:-3001}
+
+    if ! [[ "$new_port" =~ ^[0-9]+$ ]] || [ "$new_port" -lt 1 ] || [ "$new_port" -gt 65535 ]; then
+        status_msg "ERR" "Invalid port."
+        pause
+        return
+    fi
+
+    if ! require_pass; then
+        pause
+        return
+    fi
+
+    status_msg "WAIT" "Updating .env..."
+    cd "$INSTALL_DIR" || exit 1
+    if grep -q '^PANEL_PORT=' .env 2>/dev/null; then
+        sed -i "s/^PANEL_PORT=.*/PANEL_PORT=${new_port}/" .env
+    else
+        echo "PANEL_PORT=${new_port}" >> .env
+    fi
+
+    local ip
+    ip=$(curl -s -4 https://api.ipify.org 2>/dev/null || curl -s -4 https://ifconfig.me 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}')
+    ip=${ip:-localhost}
+    if grep -q '^PANEL_URL=' .env 2>/dev/null; then
+        sed -i "s|^PANEL_URL=.*|PANEL_URL=http://${ip}:${new_port}|" .env
+    else
+        echo "PANEL_URL=http://${ip}:${new_port}" >> .env
+    fi
+
+    status_msg "WAIT" "Opening firewall port ${new_port}..."
+    if command -v ufw >/dev/null 2>&1; then
+        ufw allow ${new_port}/tcp >/dev/null 2>&1 || true
+        ufw reload >/dev/null 2>&1 || true
+    fi
+    if command -v iptables >/dev/null 2>&1; then
+        iptables -C INPUT -p tcp --dport ${new_port} -j ACCEPT 2>/dev/null || iptables -I INPUT -p tcp --dport ${new_port} -j ACCEPT 2>/dev/null || true
+    fi
+    if command -v firewall-cmd >/dev/null 2>&1; then
+        firewall-cmd --permanent --add-port=${new_port}/tcp >/dev/null 2>&1 || true
+        firewall-cmd --reload >/dev/null 2>&1 || true
+    fi
+
+    status_msg "WAIT" "Restarting vPanel..."
+    if command -v pm2 >/dev/null 2>&1; then
+        pm2 restart vpanel --update-env >/dev/null 2>&1 || pm2 start ecosystem.config.js --update-env >/dev/null 2>&1 || true
+        pm2 save >/dev/null 2>&1 || true
+    else
+        systemctl restart vpanel >/dev/null 2>&1 || true
+    fi
+
+    echo ""
+    status_msg "OK" "Panel port changed to ${new_port}"
+    status_msg "INFO" "URL: http://${ip}:${new_port}"
+    pause
+}
+
 uninstall_vpanel() {
     show_header "vPanel Pro UNINSTALL"
     echo -e "  ${RED}This will remove vPanel Pro from this server.${NC}"
@@ -257,7 +330,8 @@ while true; do
     echo -e "  ${WHITE}3)${NC} vPanel Status"
     echo -e "  ${WHITE}4)${NC} Create Admin User"
     echo -e "  ${WHITE}5)${NC} Fix Firewall / Ports"
-    echo -e "  ${WHITE}6)${NC} Uninstall vPanel Pro"
+    echo -e "  ${WHITE}6)${NC} Change Panel Port"
+    echo -e "  ${WHITE}7)${NC} Uninstall vPanel Pro"
     echo -e "  ${WHITE}0)${NC} Back"
     echo ""
     echo -ne "  ${CYAN}λ${NC} ${WHITE}Select option:${NC} "
@@ -268,7 +342,8 @@ while true; do
         3) status_vpanel ;;
         4) create_admin_user ;;
         5) fix_firewall ;;
-        6) uninstall_vpanel ;;
+        6) change_panel_port ;;
+        7) uninstall_vpanel ;;
         0) exit 0 ;;
         *) echo -e "  ${RED}Invalid selection.${NC}"; sleep 1 ;;
     esac
