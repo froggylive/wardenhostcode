@@ -388,11 +388,13 @@ install_node_agent() {
     show_header "INSTALL NODE AGENT (OTHER VPS)"
 
     echo -e "  ${GRAY}Use this on the VPS you want to add as a node.${NC}"
-    echo -e "  ${GRAY}Get the command/token from your main vPanel (Nodes > Configuration).${NC}"
+    echo -e "  ${GRAY}Copy the install command from main vPanel: Nodes > Node > Configuration.${NC}"
     echo ""
-
-    echo -ne "  ${CYAN}Paste full install command (or leave empty to enter details):${NC} "
-    read full_cmd
+    echo -e "  ${WHITE}Paste the full install command below, then press Enter:${NC}"
+    echo -e "  ${GRAY}(or just press Enter to fill details manually)${NC}"
+    echo ""
+    echo -ne "  ${CYAN}Command:${NC} "
+    read -r full_cmd
 
     if [ -n "$full_cmd" ]; then
         status_msg "WAIT" "Running node agent install command..."
@@ -403,12 +405,13 @@ install_node_agent() {
         return
     fi
 
+    echo ""
     echo -ne "  ${CYAN}Panel URL (e.g. http://1.2.3.4:3001):${NC} "
-    read panel_url
+    read -r panel_url
     echo -ne "  ${CYAN}Node ID:${NC} "
-    read node_id
-    echo -ne "  ${CYAN}Enroll Token:${NC} "
-    read enroll_token
+    read -r node_id
+    echo -ne "  ${CYAN}Enroll Token (enroll_...):${NC} "
+    read -r enroll_token
 
     if [ -z "$panel_url" ] || [ -z "$node_id" ] || [ -z "$enroll_token" ]; then
         status_msg "ERR" "Panel URL, Node ID, and Token are required."
