@@ -331,6 +331,10 @@ add_node() {
 
     status_msg "WAIT" "Creating node and generating install command..."
     cd "$INSTALL_DIR" || exit 1
+    if [ ! -d node_modules/mongodb ]; then
+        status_msg "WARN" "Dependencies missing in $INSTALL_DIR, running npm install..."
+        npm install --omit=dev >/dev/null 2>&1 || npm install >/dev/null 2>&1 || true
+    fi
 
     out=$(NODE_NAME="$node_name" NODE_FQDN="$node_fqdn" NODE_LOCATION="$node_location" NODE_MEMORY="$node_memory" NODE_DISK="$node_disk" node - <<'NODE'
 const { initDb, closeDb } = require('./src/lib/db');
