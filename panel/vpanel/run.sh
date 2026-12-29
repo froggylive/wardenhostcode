@@ -294,6 +294,91 @@ change_panel_port() {
     pause
 }
 
+add_node() {
+    show_header "ADD NODE (OTHER VPS)"
+
+    if [ ! -d "$INSTALL_DIR" ]; then
+        status_msg "ERR" "vPanel Pro is not installed at $INSTALL_DIR"
+        pause
+        return
+    fi
+
+    if ! require_pass; then
+        pause
+        return
+    fi
+
+    echo -ne "  ${CYAN}Node name [Node-2]:${NC} "
+    read node_name
+    node_name=${node_name:-Node-2}
+
+    echo -ne "  ${CYAN}Node FQDN / IP [${node_name,,}]:${NC} "
+    read node_fqdn
+    node_fqdn=${node_fqdn:-${node_name,,}.local}
+
+    echo -ne "  ${CYAN}Location [Unknown]:${NC} "
+    read node_location
+    node_location=${node_location:-Unknown}
+
+    echo -ne "  ${CYAN}Memory MB [0 = auto]:${NC} "
+    read node_memory
+    node_memory=${node_memory:-0}
+
+    echo -ne "  ${CYAN}Disk GB [0 = auto]:${NC} "
+    read node_disk
+    node_disk=${node_disk:-0}
+
+    status_msg "WAIT" "Creating node and generating install command..."
+    cd "$INSTALL_DIR" || exit 1
+
+    out=$(NODE_NAME="$node_name" NODE_FQDN="$node_fqdn" NODE_LOCATION="$node_location" NODE_MEMORY="$node_memory" NODE_DISK="$node_disk" node - <<'NODE'
+const { initDb, closeDb } = require('./src/lib/db');
+const nodeService = require('./src/services/nodeService');
+(async () => {
+  await initDb();
+  const node = await nodeService.createNode({
+    name: process.env.NODE_NAME,
+    fqdn: process.env.NODE_FQDN,
+    location: process.env.NODE_LOCATION,
+    memory: Number(process.env.NODE_MEMORY || 0),
+    memory_overallocate: 0,
+    disk: Number(process.env.NODE_DISK || 0),
+    disk_overallocate: 0,
+    daemon_base: '/var/lib/vpanel/volumes',
+  });
+  const full = await nodeService.getNode(node.id);
+  const deploy = nodeService.generateDeployToken(full);
+  console.log('NODE_ID=' + full.id);
+  console.log('NODE_NAME=' + full.name);
+  console.log('CMD=' + deploy.command);
+  await closeDb();
+  process.exit(0);
+})().catch(e => { console.error('ERR=' + e.message); process.exit(1); });
+NODE
+)
+    rc=$?
+    if [ $rc -ne 0 ]; then
+        echo "$out"
+        status_msg "ERR" "Failed to create node."
+        pause
+        return
+    fi
+
+    local node_id node_cmd
+    node_id=$(echo "$out" | grep '^NODE_ID=' | tail -n1 | cut -d= -f2-)
+    node_cmd=$(echo "$out" | grep '^CMD=' | tail -n1 | cut -d= -f2-)
+
+    echo ""
+    status_msg "OK" "Node created (ID: ${node_id}, Name: ${node_name})"
+    echo ""
+    echo -e "  ${BOLD}${WHITE}Run this command on the OTHER VPS (Ubuntu/Debian) as root:${NC}"
+    echo ""
+    echo -e "  ${GREEN}${node_cmd}${NC}"
+    echo ""
+    status_msg "INFO" "After running it, the node will appear online in the panel."
+    pause
+}
+
 uninstall_vpanel() {
     show_header "vPanel Pro UNINSTALL"
     echo -e "  ${RED}This will remove vPanel Pro from this server.${NC}"
@@ -331,7 +416,8 @@ while true; do
     echo -e "  ${WHITE}4)${NC} Create Admin User"
     echo -e "  ${WHITE}5)${NC} Fix Firewall / Ports"
     echo -e "  ${WHITE}6)${NC} Change Panel Port"
-    echo -e "  ${WHITE}7)${NC} Uninstall vPanel Pro"
+    echo -e "  ${WHITE}7)${NC} Add Node (Other VPS)"
+    echo -e "  ${WHITE}8)${NC} Uninstall vPanel Pro"
     echo -e "  ${WHITE}0)${NC} Back"
     echo ""
     echo -ne "  ${CYAN}λ${NC} ${WHITE}Select option:${NC} "
@@ -343,7 +429,8 @@ while true; do
         4) create_admin_user ;;
         5) fix_firewall ;;
         6) change_panel_port ;;
-        7) uninstall_vpanel ;;
+        7) add_node ;;
+        8) uninstall_vpanel ;;
         0) exit 0 ;;
         *) echo -e "  ${RED}Invalid selection.${NC}"; sleep 1 ;;
     esac
