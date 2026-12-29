@@ -505,7 +505,7 @@ install_node_agent() {
 
     panel_url=${panel_url%/}
     status_msg "WAIT" "Installing node agent..."
-    curl -fsSL "${panel_url}/api/agent/install.sh" | sudo bash -s -- --panel "${panel_url}" --node "${node_id}" --token "${enroll_token}"
+    curl -fsSL -A "Mozilla/5.0" "${panel_url}/api/agent/install.sh" | sudo bash -s -- --panel "${panel_url}" --node "${node_id}" --token "${enroll_token}"
     echo ""
     status_msg "OK" "Node agent install finished."
     status_msg "INFO" "Check node status in panel: Nodes > ${node_id}"
