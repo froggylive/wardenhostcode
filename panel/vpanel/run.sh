@@ -295,10 +295,11 @@ change_panel_port() {
 }
 
 add_node() {
-    show_header "ADD NODE (OTHER VPS)"
+    show_header "CREATE NODE (PANEL SERVER)"
 
     if [ ! -d "$INSTALL_DIR" ]; then
         status_msg "ERR" "vPanel Pro is not installed at $INSTALL_DIR"
+        status_msg "INFO" "Use option 'Install Node Agent (Other VPS)' on the node VPS instead."
         pause
         return
     fi
@@ -379,6 +380,47 @@ NODE
     pause
 }
 
+install_node_agent() {
+    show_header "INSTALL NODE AGENT (OTHER VPS)"
+
+    echo -e "  ${GRAY}Use this on the VPS you want to add as a node.${NC}"
+    echo -e "  ${GRAY}Get the command/token from your main vPanel (Nodes > Configuration).${NC}"
+    echo ""
+
+    echo -ne "  ${CYAN}Paste full install command (or leave empty to enter details):${NC} "
+    read full_cmd
+
+    if [ -n "$full_cmd" ]; then
+        status_msg "WAIT" "Running node agent install command..."
+        eval "$full_cmd"
+        echo ""
+        status_msg "OK" "Node agent install command finished."
+        pause
+        return
+    fi
+
+    echo -ne "  ${CYAN}Panel URL (e.g. http://1.2.3.4:3001):${NC} "
+    read panel_url
+    echo -ne "  ${CYAN}Node ID:${NC} "
+    read node_id
+    echo -ne "  ${CYAN}Enroll Token:${NC} "
+    read enroll_token
+
+    if [ -z "$panel_url" ] || [ -z "$node_id" ] || [ -z "$enroll_token" ]; then
+        status_msg "ERR" "Panel URL, Node ID, and Token are required."
+        pause
+        return
+    fi
+
+    panel_url=${panel_url%/}
+    status_msg "WAIT" "Installing node agent..."
+    curl -fsSL "${panel_url}/api/agent/install.sh" | sudo bash -s -- --panel "${panel_url}" --node "${node_id}" --token "${enroll_token}"
+    echo ""
+    status_msg "OK" "Node agent install finished."
+    status_msg "INFO" "Check node status in panel: Nodes > ${node_id}"
+    pause
+}
+
 uninstall_vpanel() {
     show_header "vPanel Pro UNINSTALL"
     echo -e "  ${RED}This will remove vPanel Pro from this server.${NC}"
@@ -416,8 +458,9 @@ while true; do
     echo -e "  ${WHITE}4)${NC} Create Admin User"
     echo -e "  ${WHITE}5)${NC} Fix Firewall / Ports"
     echo -e "  ${WHITE}6)${NC} Change Panel Port"
-    echo -e "  ${WHITE}7)${NC} Add Node (Other VPS)"
-    echo -e "  ${WHITE}8)${NC} Uninstall vPanel Pro"
+    echo -e "  ${WHITE}7)${NC} Create Node (Panel Server)"
+    echo -e "  ${WHITE}8)${NC} Install Node Agent (Other VPS)"
+    echo -e "  ${WHITE}9)${NC} Uninstall vPanel Pro"
     echo -e "  ${WHITE}0)${NC} Back"
     echo ""
     echo -ne "  ${CYAN}λ${NC} ${WHITE}Select option:${NC} "
@@ -430,7 +473,8 @@ while true; do
         5) fix_firewall ;;
         6) change_panel_port ;;
         7) add_node ;;
-        8) uninstall_vpanel ;;
+        8) install_node_agent ;;
+        9) uninstall_vpanel ;;
         0) exit 0 ;;
         *) echo -e "  ${RED}Invalid selection.${NC}"; sleep 1 ;;
     esac
