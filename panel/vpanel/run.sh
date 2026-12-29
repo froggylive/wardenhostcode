@@ -221,6 +221,90 @@ fix_firewall() {
     pause
 }
 
+setup_link_tunnel() {
+    show_header "SETUP LINK / TUNNEL"
+
+    echo -e "  ${WHITE}1)${NC} Set Panel URL (main panel server)"
+    echo -e "  ${WHITE}2)${NC} Setup Cloudflare Tunnel (cloudflared)"
+    echo -e "  ${WHITE}3)${NC} Fix Node Agent panel_url (node VPS)"
+    echo -e "  ${WHITE}0)${NC} Back"
+    echo ""
+    echo -ne "  ${CYAN}λ${NC} ${WHITE}Select option:${NC} "
+    read opt
+    case $opt in
+        1)
+            if [ ! -d "$INSTALL_DIR" ]; then
+                status_msg "ERR" "vPanel Pro is not installed at $INSTALL_DIR"
+                pause; return
+            fi
+            echo -ne "  ${CYAN}Enter panel URL (e.g. https://cloud.wardenhost.net):${NC} "
+            read -r panel_url
+            panel_url=${panel_url%/}
+            if [ -z "$panel_url" ]; then status_msg "ERR" "URL required."; pause; return; fi
+            if ! require_pass; then pause; return; fi
+            cd "$INSTALL_DIR" || exit 1
+            if grep -q '^PANEL_URL=' .env 2>/dev/null; then
+                sed -i "s|^PANEL_URL=.*|PANEL_URL=${panel_url}|" .env
+            else
+                echo "PANEL_URL=${panel_url}" >> .env
+            fi
+            status_msg "OK" "PANEL_URL set to ${panel_url}"
+            if command -v pm2 >/dev/null 2>&1; then
+                pm2 restart vpanel --update-env >/dev/null 2>&1 || true
+                pm2 save >/dev/null 2>&1 || true
+            fi
+            status_msg "OK" "Panel restarted. New node commands will use this URL."
+            ;;
+        2)
+            echo -e "  ${GRAY}Cloudflare Tunnel (Zero Trust) setup.${NC}"
+            echo -e "  ${GRAY}Create a tunnel in Cloudflare dashboard and copy the install token/command.${NC}"
+            echo ""
+            echo -ne "  ${CYAN}Paste cloudflared install command or token:${NC} "
+            read -r cf_cmd
+            if [ -z "$cf_cmd" ]; then status_msg "ERR" "Token/command required."; pause; return; fi
+            status_msg "WAIT" "Installing cloudflared (if needed)..."
+            if ! command -v cloudflared >/dev/null 2>&1; then
+                curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg | tee /usr/share/keyrings/cloudflare-main.gpg >/dev/null 2>&1 || true
+                echo "deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main" > /etc/apt/sources.list.d/cloudflared.list 2>/dev/null || true
+                apt-get update -y >/dev/null 2>&1 || true
+                apt-get install -y cloudflared >/dev/null 2>&1 || true
+            fi
+            if echo "$cf_cmd" | grep -q "cloudflared"; then
+                eval "$cf_cmd"
+            else
+                cloudflared service install "$cf_cmd"
+            fi
+            systemctl enable --now cloudflared >/dev/null 2>&1 || true
+            status_msg "OK" "Cloudflared tunnel setup finished."
+            status_msg "INFO" "In Cloudflare, route hostname (e.g. node2.wardenhost.net) to http://localhost:8080"
+            ;;
+        3)
+            local cfg="/etc/warden-node-agent/config.json"
+            if [ ! -f "$cfg" ]; then
+                status_msg "ERR" "Node agent config not found at $cfg"
+                pause; return
+            fi
+            echo -ne "  ${CYAN}Enter panel URL (e.g. https://cloud.wardenhost.net):${NC} "
+            read -r panel_url
+            panel_url=${panel_url%/}
+            if [ -z "$panel_url" ]; then status_msg "ERR" "URL required."; pause; return; fi
+            python3 - <<PY
+import json
+p='$cfg'
+d=json.load(open(p))
+d['panel_url']='$panel_url'
+open(p,'w').write(json.dumps(d, indent=2))
+print('ok')
+PY
+            systemctl restart warden-node-agent >/dev/null 2>&1 || true
+            status_msg "OK" "Node agent panel_url updated and agent restarted."
+            ;;
+        0) return ;;
+        *) status_msg "ERR" "Invalid option." ;;
+    esac
+    pause
+}
+
 change_panel_port() {
     show_header "CHANGE PANEL PORT"
 
@@ -467,7 +551,8 @@ while true; do
     echo -e "  ${WHITE}6)${NC} Change Panel Port"
     echo -e "  ${WHITE}7)${NC} Create Node (Panel Server)"
     echo -e "  ${WHITE}8)${NC} Install Node Agent (Other VPS)"
-    echo -e "  ${WHITE}9)${NC} Uninstall vPanel Pro"
+    echo -e "  ${WHITE}9)${NC} Setup Link / Tunnel"
+    echo -e "  ${WHITE}10)${NC} Uninstall vPanel Pro"
     echo -e "  ${WHITE}0)${NC} Back"
     echo ""
     echo -ne "  ${CYAN}λ${NC} ${WHITE}Select option:${NC} "
@@ -481,7 +566,8 @@ while true; do
         6) change_panel_port ;;
         7) add_node ;;
         8) install_node_agent ;;
-        9) uninstall_vpanel ;;
+        9) setup_link_tunnel ;;
+        10) uninstall_vpanel ;;
         0) exit 0 ;;
         *) echo -e "  ${RED}Invalid selection.${NC}"; sleep 1 ;;
     esac
